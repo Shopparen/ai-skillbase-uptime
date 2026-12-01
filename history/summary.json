@@ -52,5 +52,23 @@
     "timeMonth": 506,
     "timeYear": 506,
     "dailyMinutesDown": {}
+  },
+  {
+    "name": "AI SkillBase Testalarm 46549698334-1",
+    "url": "https://ai-skillbase.com/api/health",
+    "icon": "https://icons.duckduckgo.com/ip3/ai-skillbase.com.ico",
+    "slug": "ai-skill-base-testalarm-46549698334-1",
+    "status": "up",
+    "uptime": "100.00%",
+    "uptimeDay": "100.00%",
+    "uptimeWeek": "100.00%",
+    "uptimeMonth": "100.00%",
+    "uptimeYear": "100.00%",
+    "time": 0,
+    "timeDay": 0,
+    "timeWeek": 0,
+    "timeMonth": 0,
+    "timeYear": 0,
+    "dailyMinutesDown": {}
   }
 ]
