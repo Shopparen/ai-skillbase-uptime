@@ -1,0 +1,69 @@
+name: AI SkillBase Uptime
+
+on:
+  push:
+    paths:
+      - .upptimerc.yml
+      - .github/workflows/uptime.yml
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Testalarm über eine eigene Probe auslösen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: skillbase-upptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check repository setup
+        run: |
+          test -f README.md || { echo 'Upptime requires a README.md in the repository root.' >&2; exit 1; }
+      - name: Configure the alert test
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_alert }}
+        run: |
+          git switch --create "upptime-test-alert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config --local push.default current
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path('.upptimerc.yml')
+          config = p.read_text()
+          name = f"AI SkillBase Testalarm {os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+          probe = f"\n  - name: {name}\n    url: https://ai-skillbase.com/api/health\n    expectedStatusCodes: [418]\n"
+          anchor = '\nassignees:'
+          if config.count(anchor) != 1:
+              raise SystemExit('Upptime assignees block missing or ambiguous')
+          p.write_text(config.replace(anchor, probe + anchor, 1))
+          PY
+      - name: Check public endpoints
+        uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: update
+        env:
+          GH_PAT: ${{ github.token }}
+          SECRETS_CONTEXT: '{}'
+      - name: Verify the test incident
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_alert }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="🛑 AI SkillBase Testalarm ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT} is down"
+          url=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title,url,assignees |
+            jq -er --arg title "$title" --arg owner "$GITHUB_REPOSITORY_OWNER" '
+              map(select(.title == $title and any(.assignees[]; .login == $owner))) |
+              if length == 1 then .[0].url else error("Expected one assigned Upptime test incident") end')
+          printf 'Upptime test incident: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
