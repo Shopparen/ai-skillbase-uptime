@@ -17,5 +17,9 @@ sites:
     expectedStatusCodes: [200]
     __dangerous__body_down_if_regex_missing: '"database"\s*:\s*"connected"'
 
+  - name: AI SkillBase Testalarm 46549698334-1
+    url: https://ai-skillbase.com/api/health
+    expectedStatusCodes: [418]
+
 assignees:
   - Shopparen
