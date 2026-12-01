@@ -19,7 +19,7 @@ sites:
 
   - name: AI SkillBase Testalarm 46549698334-1
     url: https://ai-skillbase.com/api/health
-    expectedStatusCodes: [418]
+    expectedStatusCodes: [200]
 
 assignees:
   - Shopparen
